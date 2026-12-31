@@ -39,7 +39,7 @@ button.chip{min-height:44px}.chip.m{background:#0b6f77}.chip.on{background:var(-
 .meter{height:1.3em;background:var(--deep);border-radius:1em;overflow:hidden}.meter{background:#0b6f77}.sides{display:flex;justify-content:space-between;font-weight:800;margin-top:.5em}.sides span:last-child{text-align:right}.pick{display:grid;grid-template-columns:1fr 1fr;gap:.6em}.pick label{position:relative}.pick input{position:absolute;opacity:0;inset:0;height:100%}.pick span{display:grid;place-items:center;min-height:56px;border-radius:.6em;background:var(--deep);font-weight:800}.pick label:last-child span{background:#0b6f77}.pick input:checked+span{background:var(--sun);color:var(--deep)}.pick input:focus-visible+span{outline:3px solid #fff}.meter i{display:block;height:100%;background:var(--sun);border-radius:1em}
 .phone{max-width:480px;width:100%;margin:auto;font-size:18px;display:grid;gap:14px}.phone .opts{grid-template-columns:minmax(0,1fr)}.phone .opt{min-height:64px}
 .bash{aspect-ratio:1;width:min(100%,56vh);margin:auto;border-radius:50%;font:400 32px/1.1 Bungee,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 14px 0 #a87b00}
-@media(orientation:portrait){.host .split{grid-template-columns:minmax(0,1fr);align-content:center}.host .man{max-height:36vh}.host .opts{grid-template-columns:minmax(0,1fr)}h1{font-size:1.9em}.host .rank{grid-template-columns:minmax(0,1fr)}}
+@media(orientation:portrait){.host .qr{order:-1;width:min(38vh,100%)}.host .split{grid-template-columns:minmax(0,1fr);align-content:center}.host .man{max-height:36vh}.host .opts{grid-template-columns:minmax(0,1fr)}h1{font-size:1.9em}.host .rank{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="app"><h1>Verover hem terug</h1><p>Het spel wordt geladen…</p></main>
@@ -4778,6 +4778,7 @@ ${love ? `<path d="M200 270Q130 250 110 170M400 270Q470 250 490 170" stroke="#17
     push();
   }
   function begin() {
+    if (R().k == "wie") R().o = ids().map((i) => S.players[i].n);
     S.phase = "q";
     S.ans = {};
     S.votes = {};
@@ -4907,8 +4908,8 @@ ${love ? `<path d="M200 270Q130 250 110 170M400 270Q470 250 490 170" stroke="#17
     if (S.phase == "lobby") {
       h = `<div class="split"><div><h1>Verover hem terug</h1><p>Wie is er beter: man of vrouw? De vrouwen trekken hem uit zijn game, de mannen houden hem erin.</p>
  ${tel ? `<p>Scan de code, of ga naar <b style="overflow-wrap:anywhere">${esc(url().split("#")[0].replace(/^https?:\/\//, ""))}</b> en vul in:</p><div class="code">${S.code}</div>` : `<form id="add" class="row"><input id="nm" maxlength="14" placeholder="Naam van een speler" aria-label="Naam van een speler" style="flex:1 1 9em;width:auto"><button name="t" value="v">Bij de vrouwen</button><button name="t" value="m">Bij de mannen</button></form>`}
- <div class="chips">${chips() || (tel ? "<span>Nog niemand binnen…</span>" : "")}</div>
- <div class="row"><select id="len" aria-label="Aantal rondes" style="width:auto"><option value="20">30 minuten</option><option value="10">15 minuten</option></select><button id="go">Start het spel</button><button id="full" class="alt">Volledig scherm</button></div>
+ <p style="margin:.3em 0"><b>${ids().length ? `Binnen: ${ids().length}` : tel ? "Nog niemand binnen. Wie scant, verschijnt hier vanzelf." : ""}</b></p><div class="chips">${chips()}</div>
+ <div class="row"><select id="len" aria-label="Aantal rondes" style="width:auto"><option value="20">30 minuten</option><option value="10">15 minuten</option></select><button id="go">Iedereen is er, start!</button><button id="full" class="alt">Volledig scherm</button></div>
  <p id="msg" role="status">${ids().length ? "Tik op een naam om die te verwijderen." : ""}</p></div>${tel ? `<div class="qr" id="qr"></div>` : man(50)}</div>`;
     } else if (S.phase == "duel") h = `<div class="top"><span>Ronde ${S.i + 1} van ${S.rounds.length}: ${SOORT.duel}</span></div><div class="ask"><h2>${esc(r.v)}</h2><p>Wie was er beter?</p><div class="row"><button data-w="v">De vrouwen</button><button data-w="m">De mannen</button><button data-w="x" class="alt">Gelijk</button></div></div>`;
     else if (S.phase == "ready" || S.phase == "q" && act(r)) {
@@ -4935,12 +4936,12 @@ ${love ? `<path d="M200 270Q130 250 110 170M400 270Q470 250 490 170" stroke="#17
  ${tel ? "" : `<div><p>${{ quiz: "Wie had het goed?", melodie: "Wie had het goed?", meer: "Wie zat bij de grootste groep?", wie: "Wie wees de winnaar aan?", schrijf: "Wie had het beste antwoord?", tik: "Wie was de snelste?" }[r.k]} Tik op de namen.</p><div class="chips">${chips((i) => S.got[i])}</div></div>`}</div><div class="top"><span></span><button id="next">Naar de stand</button></div>`;
     } else {
       const end = S.phase == "end", m = Math.round(S.meter), win = rank()[0], w = m > 50, tie = Math.abs(S.meter - 50) < 0.01, t = tie ? "Gelijkspel!" : end ? w ? "Vrouwen zijn beter!" : "Mannen zijn beter!" : w ? "De vrouwen trekken hem los!" : "De mannen houden hem vast!";
-      h = `<div class="split"><div><h1>${t}</h1>${end ? `<p>${tie ? "Proost, en om twaalf uur zoenen jullie het goed." : w ? "De mannen schenken om twaalf uur de champagne in en leggen hun telefoon weg." : "De vrouwen brengen om twaalf uur de oliebollen en zeuren pas weer in 2027."} Beste speler: ${esc((_b2 = S.players[win]) == null ? void 0 : _b2.n)}.</p>` : ""}<div class="sides"><span>Vrouwen: ${Math.round(avg("v"))}</span><span>Mannen: ${Math.round(avg("m"))}</span></div><div class="meter"><i style="width:${m}%"></i></div>${rankHtml()}<button id="next">${end ? "Nog één potje" : "Volgende ronde"}</button></div>${man(end ? tie ? 50 : w ? 100 : 0 : m)}</div>`;
+      h = `<div class="split"><div><h1>${t}</h1>${end ? `<p>${tie ? "Proost, en om twaalf uur zoenen jullie het goed." : w ? "De mannen schenken om twaalf uur de champagne in en leggen hun telefoon weg." : "De vrouwen brengen om twaalf uur de oliebollen en zeuren pas weer in 2027."} Beste speler: ${esc((_b2 = S.players[win]) == null ? void 0 : _b2.n)}.</p>` : ""}<div class="sides"><span>Vrouwen: ${Math.round(avg("v"))}</span><span>Mannen: ${Math.round(avg("m"))}</span></div><div class="meter"><i style="width:${m}%"></i></div>${tel && !end ? `<p style="margin:.3em 0">Later erbij? Code <b>${S.code}</b></p>` : ""}${rankHtml()}<button id="next">${end ? "Nog één potje" : "Volgende ronde"}</button></div>${man(end ? tie ? 50 : w ? 100 : 0 : m)}</div>`;
     }
     app.innerHTML = h;
     (_c2 = $("#go")) == null ? void 0 : _c2.addEventListener("click", () => {
       if (["v", "m"].some((t) => !ids().some((i) => S.players[i].t == t))) {
-        $("#msg").textContent = "Elk team heeft minstens één speler nodig.";
+        $("#msg").textContent = ids().length ? `Er zit nog niemand bij de ${ids().some((i) => S.players[i].t == "v") ? "mannen" : "vrouwen"}. Wacht tot daar iemand binnen is.` : "Er is nog niemand binnen. Laat de rest eerst de QR-code scannen.";
         return;
       }
       build();
